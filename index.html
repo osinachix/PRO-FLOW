@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PRO-Flow: ePRO Prototype</title>
+  <meta name="description" content="PRO-Flow: an AI-native prototype for clinical ePRO data collection and requirements drafting. Not validated clinical software." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="app-header">
+    <div class="app-header__inner">
+      <div class="app-header__title">
+        <span class="app-header__name">PRO-Flow</span>
+        <span class="tag app-header__tag">Prototype; not validated clinical software</span>
+      </div>
+
+      <div class="header-controls">
+        <button type="button" id="a11y-toggle" class="a11y-toggle" aria-pressed="false">
+          Larger text &amp; higher contrast
+        </button>
+
+        <nav class="top-nav" aria-label="Primary view">
+          <button type="button" class="nav-tab" data-view="patient" aria-pressed="true">
+            Patient
+          </button>
+          <button type="button" class="nav-tab" data-view="workbench" aria-pressed="false">
+            BA Workbench
+          </button>
+          <button type="button" class="nav-tab" data-view="about" aria-pressed="false">
+            About
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section id="view-patient" class="view view--active" aria-label="Patient view">
+      <div class="patient-intro">
+        <h1>Daily check-in</h1>
+        <p class="patient-intro__sub">
+          Answer what you can. You can skip anything and come back later.
+          Nothing here is required.
+        </p>
+      </div>
+
+      <p class="identity-line" id="identity-line">
+        Participant <strong id="identity-participant"></strong> ·
+        Session <strong id="identity-session"></strong>
+      </p>
+
+      <div class="progress">
+        <div class="progress__bar" aria-hidden="true">
+          <div class="progress__fill" id="progress-fill"></div>
+        </div>
+        <p class="progress__label" id="progress-label" aria-live="polite">0 of 4 answered</p>
+      </div>
+
+      <p class="resume-note" id="resume-note" hidden>
+        Welcome back. We restored your in-progress check-in.
+      </p>
+
+      <form id="patient-form" novalidate>
+        <fieldset class="question">
+          <legend class="question__title">How are you feeling overall today?</legend>
+          <div class="scale-buttons" data-field="wellbeing">
+            <button type="button" class="scale-btn" data-value="1" aria-pressed="false" aria-label="Overall wellbeing: 1, very poor">1</button>
+            <button type="button" class="scale-btn" data-value="2" aria-pressed="false" aria-label="Overall wellbeing: 2">2</button>
+            <button type="button" class="scale-btn" data-value="3" aria-pressed="false" aria-label="Overall wellbeing: 3">3</button>
+            <button type="button" class="scale-btn" data-value="4" aria-pressed="false" aria-label="Overall wellbeing: 4">4</button>
+            <button type="button" class="scale-btn" data-value="5" aria-pressed="false" aria-label="Overall wellbeing: 5, very good">5</button>
+          </div>
+          <p class="scale-caption"><span>1 · Very poor</span><span>5 · Very good</span></p>
+        </fieldset>
+
+        <fieldset class="question">
+          <legend class="question__title">How tired do you feel today?</legend>
+          <div class="scale-buttons" data-field="fatigue">
+            <button type="button" class="scale-btn" data-value="1" aria-pressed="false" aria-label="Fatigue: 1, not tired">1</button>
+            <button type="button" class="scale-btn" data-value="2" aria-pressed="false" aria-label="Fatigue: 2">2</button>
+            <button type="button" class="scale-btn" data-value="3" aria-pressed="false" aria-label="Fatigue: 3">3</button>
+            <button type="button" class="scale-btn" data-value="4" aria-pressed="false" aria-label="Fatigue: 4">4</button>
+            <button type="button" class="scale-btn" data-value="5" aria-pressed="false" aria-label="Fatigue: 5, extremely tired">5</button>
+          </div>
+          <p class="scale-caption"><span>1 · Not tired</span><span>5 · Extremely tired</span></p>
+        </fieldset>
+
+        <fieldset class="question">
+          <legend class="question__title">Rate your pain today</legend>
+          <div class="slider-wrap">
+            <input type="range" id="pain-slider" min="0" max="10" step="1" value="0"
+                   aria-label="Pain level, 0 to 10" aria-describedby="pain-caption" />
+            <output id="pain-value" for="pain-slider" class="slider-value">-</output>
+          </div>
+          <p class="scale-caption" id="pain-caption"><span>0 · No pain</span><span>10 · Worst pain imaginable</span></p>
+        </fieldset>
+
+        <fieldset class="question">
+          <legend class="question__title">Have you had any of these today?</legend>
+          <p class="question__hint">Select all that apply.</p>
+          <div class="chip-group" data-field="symptoms">
+            <button type="button" class="chip" data-value="nausea" aria-pressed="false">Nausea</button>
+            <button type="button" class="chip" data-value="headache" aria-pressed="false">Headache</button>
+            <button type="button" class="chip" data-value="dizziness" aria-pressed="false">Dizziness</button>
+            <button type="button" class="chip" data-value="shortness_of_breath" aria-pressed="false">Shortness of breath</button>
+            <button type="button" class="chip chip--none" data-value="none" aria-pressed="false">None of these</button>
+          </div>
+        </fieldset>
+
+        <div class="question">
+          <label class="question__title" for="notes">
+            Anything else you'd like to share? <span class="optional-tag">Optional</span>
+          </label>
+          <div class="notes-wrap">
+            <textarea id="notes" name="notes" rows="4" aria-describedby="voice-status"
+                      placeholder="Type here if there's anything else worth noting…"></textarea>
+            <button type="button" id="voice-btn" class="btn-voice" hidden aria-pressed="false">
+              <span aria-hidden="true">🎤</span>
+              <span class="btn-voice__label">Speak your answer</span>
+            </button>
+            <p class="voice-status" id="voice-status" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="form-footer">
+          <p class="save-status" id="save-status" aria-live="polite"></p>
+          <button type="submit" class="btn-submit">Submit today's check-in</button>
+        </div>
+      </form>
+
+      <div id="confirmation-panel" class="confirmation" hidden>
+        <h1>Thank you. Your check-in is recorded.</h1>
+        <p>Your responses have been saved for today. You can close this page now.</p>
+        <p class="confirmation__partial" id="confirmation-partial-note" hidden></p>
+        <button type="button" id="restart-demo-btn" class="btn-secondary">
+          Start a new check-in (demo)
+        </button>
+      </div>
+
+      <details class="audit-trail" open>
+        <summary class="audit-trail__summary">Audit Trail</summary>
+        <div class="audit-trail__body">
+          <div class="audit-log-scroll" id="audit-log-scroll">
+            <ul class="audit-log" id="audit-log-list"></ul>
+            <p class="audit-log__empty" id="audit-log-empty">
+              No entries yet. Your actions will appear here as you fill out the form.
+            </p>
+          </div>
+          <p class="audit-trail__note">
+            This demonstrates the ALCOA+ principle of data integrity
+            (Attributable, Legible, Contemporaneous, Original, Accurate,
+            Complete, Consistent, Enduring, Available). A production system
+            would additionally need cryptographic integrity, access controls,
+            and formal 21 CFR Part 11 / Computerized System Validation (CSV).
+          </p>
+        </div>
+      </details>
+    </section>
+
+    <section id="view-workbench" class="view" hidden aria-label="BA Workbench view">
+      <div class="workbench-intro">
+        <h1>BA Workbench</h1>
+        <p class="workbench-intro__sub">
+          Draft requirements, acceptance criteria, edge cases, and
+          ambiguities from a protocol clause. Every item is a draft: verify
+          it against the source before use.
+        </p>
+      </div>
+
+      <div class="workbench-layout">
+        <div class="workbench-input">
+          <label class="question__title" for="protocol-input">Protocol text</label>
+          <textarea id="protocol-input" class="protocol-textarea" rows="20">Study PRO-2041 — Digital Cognitive Assessment Sub-Study
+Section 7.3: Smartphone-Based Word-Recall Assessment
+
+7.3.1  Participants will complete a smartphone-based word-recall task once daily for the duration of the treatment period (Days 1–84) to support the exploratory endpoint of detecting subtle changes in short-term verbal memory.
+
+7.3.2  Each daily session presents a list of 12 common words for a fixed exposure of 30 seconds, followed by a distractor interval of 60 seconds, after which the participant is asked to recall as many words as possible via free-text or voice entry. The primary derived measure is the number of correctly recalled words per session.
+
+7.3.3  Sessions must be completed within a daily window of 08:00–11:00 local time to control for time-of-day effects on cognitive performance. A session started but not completed within the window is considered incomplete for that day.
+
+7.3.4  The eligible population includes adults aged 60–85, some of whom may have mild motor impairment or limited prior smartphone experience. Where a caregiver assists with device operation, the participant must still perform the recall task independently; caregiver involvement in device handling is to be recorded.
+
+7.3.5  If a session is interrupted (incoming call, app backgrounded, loss of network), the session state should be preserved where possible; however, once the recall phase has begun it may not be paused, to protect the integrity of the memory measure.
+
+7.3.6  All session data, including partial and abandoned sessions, must be captured with an accurate timestamp and retained. Data must be attributable to the individual participant and to the specific session instance.
+
+7.3.7  The assessment algorithm and word lists are fixed at study start and must not change during the treatment period without a documented protocol amendment.</textarea>
+          <button type="button" id="generate-btn" class="btn-submit">Generate draft artifacts</button>
+          <p class="workbench-status" id="workbench-status" aria-live="polite"></p>
+        </div>
+
+        <div class="workbench-output">
+          <p class="workbench-empty" id="workbench-empty">
+            Click "Generate draft artifacts" to draft requirements, acceptance
+            criteria, edge cases, and ambiguities from the protocol text.
+          </p>
+
+          <div id="workbench-results" hidden>
+            <div class="draft-banner" role="note">
+              <strong>AI-generated draft.</strong> Every item must be verified
+              against the source by a human before use. Not GxP-validated.
+            </div>
+
+            <details class="output-section output-section--ambiguities" open>
+              <summary class="output-section__summary">
+                Ambiguities <span class="output-section__count" id="count-ambiguities"></span>
+              </summary>
+              <div class="output-section__body" id="list-ambiguities"></div>
+            </details>
+
+            <details class="output-section" open>
+              <summary class="output-section__summary">
+                Requirements <span class="output-section__count" id="count-requirements"></span>
+              </summary>
+              <div class="output-section__body" id="list-requirements"></div>
+            </details>
+
+            <details class="output-section" open>
+              <summary class="output-section__summary">
+                Acceptance Criteria <span class="output-section__count" id="count-acceptance"></span>
+              </summary>
+              <div class="output-section__body" id="list-acceptance"></div>
+            </details>
+
+            <details class="output-section" open>
+              <summary class="output-section__summary">
+                Edge Cases <span class="output-section__count" id="count-edge-cases"></span>
+              </summary>
+              <div class="output-section__body" id="list-edge-cases"></div>
+            </details>
+
+            <details class="output-section" open>
+              <summary class="output-section__summary">
+                Traceability <span class="output-section__count" id="count-traceability"></span>
+              </summary>
+              <div class="output-section__body">
+                <p class="traceability-intro">
+                  Each requirement traces back to the protocol clause it was
+                  drafted from, and forward to the acceptance criteria that
+                  verify it.
+                </p>
+                <div class="traceability-table-wrap">
+                  <table class="traceability-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Requirement</th>
+                        <th scope="col">Acceptance criteria</th>
+                        <th scope="col">Source clause</th>
+                      </tr>
+                    </thead>
+                    <tbody id="traceability-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-about" class="view" hidden aria-label="About this prototype">
+      <div class="about-intro">
+        <h1>About this prototype</h1>
+        <p class="about-intro__sub">
+          A plain account of what PRO-Flow is, what it deliberately leaves
+          out, and what a real deployment would still need.
+        </p>
+      </div>
+
+      <div class="about-section">
+        <h2>What this is</h2>
+        <p>
+          PRO-Flow is a demo prototype of an AI-native approach to a
+          clinical ePRO (electronic patient-reported outcome) tool. It has
+          two views: a Patient check-in form built around visible,
+          clinical-grade data integrity, and a BA Workbench that drafts
+          requirements, acceptance criteria, edge cases, and ambiguities
+          from a protocol clause, with every item traced back to its
+          source. It was built to demonstrate judgment and a disciplined
+          AI-native way of working, not to ship a feature-complete product.
+        </p>
+      </div>
+
+      <div class="about-section">
+        <h2>What this is not</h2>
+        <ul class="about-list">
+          <li>Not validated clinical software. It has not been through any
+            formal verification, validation, or regulatory review.</li>
+          <li>Not production software. It is a single-page demo with no
+            real backend, database, or deployment behind it.</li>
+          <li>Not connected to a real study. The protocol snippet, the
+            participant (P-0412), and every example draft are fictional,
+            invented for this demo only.</li>
+          <li>Not a source of approved output. Every BA Workbench draft is
+            explicitly unverified until a human checks "Verified" on it.</li>
+        </ul>
+      </div>
+
+      <div class="about-section">
+        <h2>Assumptions made</h2>
+        <ul class="about-list">
+          <li>A single fixed demo participant and session identity, rather
+            than real authentication or multiple accounts.</li>
+          <li>Patient check-in data, the audit trail, and workbench drafts
+            are stored in the browser's local storage, not a real
+            database, so they only persist on one device and browser.</li>
+          <li>English only, one time zone assumed for the daily check-in
+            window, and one fixed protocol clause for the workbench demo.</li>
+          <li>The audit trail logs committed values (on blur, on slider
+            release, on click) rather than every keystroke, matching how
+            real ePRO/EDC systems log field-level commits.</li>
+          <li>The BA Workbench falls back to a fixed example whenever the
+            live API call fails or the proxy server isn't running, so the
+            demo never breaks mid-presentation.</li>
+        </ul>
+      </div>
+
+      <div class="about-section">
+        <h2>What production would require</h2>
+        <ul class="about-list">
+          <li>Formal validation: Computerized System Validation (CSV) and
+            21 CFR Part 11 compliance for electronic records and
+            signatures.</li>
+          <li>An independent security review, including penetration
+            testing and real secrets management for API keys.</li>
+          <li>A real backend: a proper database, authentication, and
+            durable storage in place of browser local storage.</li>
+          <li>Real user accounts and role-based access control across
+            patient, clinical, and vendor users, rather than a single
+            fixed demo identity.</li>
+          <li>Multi-language support for the patient-facing form.</li>
+          <li>Offline sync, so a patient's check-in survives a lost
+            connection rather than depending on local storage alone.</li>
+          <li>A full design system, rather than the small, hand-built set
+            of components used in this prototype.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
